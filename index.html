@@ -2,43 +2,130 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#111827" />
-    <title>Calculator</title>
-    <link rel="stylesheet" href="style.css" />
-    <script src="script.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A static neon-green scientific calculator layout." />
+    <title>NeonCalc — Scientific Calculator</title>
   </head>
-  <body>
-    <main class="calculator" aria-label="Calculator">
-      <div class="display" aria-live="polite" aria-atomic="true">
-        <div class="expression" id="expression"></div>
-        <output class="result" id="display">0</output>
-      </div>
+  <body bgcolor="#07110B" text="#EAFBE8" link="#B8FF75" vlink="#B8FF75">
+    <table width="100%" border="0" cellspacing="0" cellpadding="12" bgcolor="#07110B">
+      <tr>
+        <td align="center">
+          <table width="100%" border="0" cellspacing="0" cellpadding="18" bgcolor="#102016">
+            <tr>
+              <td>
+                <table width="100%" border="0" cellspacing="0" cellpadding="8">
+                  <tr>
+                    <td width="46" align="center" bgcolor="#A4FF4F">
+                      <font color="#10220A" size="6"><b>⌁</b></font>
+                    </td>
+                    <td>
+                      <font color="#91A995" size="2"><b>POCKET SCIENTIFIC</b></font><br />
+                      <font color="#F2FFF0" size="5"><b>Neon</b></font><font color="#A4FF4F" size="5"><b>Calc</b></font>
+                    </td>
+                    <td align="right">
+                      <font color="#A4FF4F"><b>● DEG</b></font><br />
+                      <font color="#91A995" size="2">MEMORY: EMPTY</font>
+                    </td>
+                  </tr>
+                </table>
 
-      <div class="keys">
-        <button class="key key-utility" data-action="clear">AC</button>
-        <button class="key key-utility" data-action="delete" aria-label="Delete last digit">DEL</button>
-        <button class="key key-operator" data-operator="÷" aria-label="Divide">÷</button>
-        <button class="key key-operator" data-operator="×" aria-label="Multiply">×</button>
+                <br />
 
-        <button class="key" data-digit="7">7</button>
-        <button class="key" data-digit="8">8</button>
-        <button class="key" data-digit="9">9</button>
-        <button class="key key-operator" data-operator="−" aria-label="Subtract">−</button>
+                <table width="100%" border="0" cellspacing="0" cellpadding="15" bgcolor="#06100B">
+                  <tr>
+                    <td align="right">
+                      <font color="#91A995" size="2">READY WHEN YOU ARE</font><br /><br />
+                      <font color="#C4FF91" size="7"><b>0</b></font><br />
+                      <font color="#718273" size="2">SCIENTIFIC MODE &nbsp;·&nbsp; 12-DIGIT PRECISION</font>
+                    </td>
+                  </tr>
+                </table>
 
-        <button class="key" data-digit="4">4</button>
-        <button class="key" data-digit="5">5</button>
-        <button class="key" data-digit="6">6</button>
-        <button class="key key-operator" data-operator="+" aria-label="Add">+</button>
+                <br />
 
-        <button class="key" data-digit="1">1</button>
-        <button class="key" data-digit="2">2</button>
-        <button class="key" data-digit="3">3</button>
-        <button class="key key-equals" data-action="equals" aria-label="Equals">=</button>
+                <table width="100%" border="0" cellspacing="4" cellpadding="10">
+                  <tr>
+                    <td align="center" bgcolor="#243127"><font color="#B6D2B2"><b>MC</b></font></td>
+                    <td align="center" bgcolor="#243127"><font color="#B6D2B2"><b>MR</b></font></td>
+                    <td align="center" bgcolor="#243127"><font color="#B6D2B2"><b>M+</b></font></td>
+                    <td align="center" bgcolor="#243127"><font color="#B6D2B2"><b>M−</b></font></td>
+                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7"><b>DEG</b></font></td>
+                  </tr>
+                  <tr>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>sin</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>cos</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>tan</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>ln</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>log</b></font></td>
+                  </tr>
+                  <tr>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>(</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>)</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>√</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>x²</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>xʸ</b></font></td>
+                  </tr>
+                  <tr>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>π</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>e</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>1/x</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>%</b></font></td>
+                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>n!</b></font></td>
+                  </tr>
+                  <tr>
+                    <td align="center" bgcolor="#405143"><font color="#D4EFCE"><b>AC</b></font></td>
+                    <td align="center" bgcolor="#405143"><font color="#D4EFCE"><b>DEL</b></font></td>
+                    <td align="center" bgcolor="#405143"><font color="#D4EFCE"><b>±</b></font></td>
+                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7"><b>÷</b></font></td>
+                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7"><b>×</b></font></td>
+                  </tr>
+                  <tr>
+                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>7</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>8</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>9</b></font></td>
+                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7" size="5"><b>−</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#C7F5A1"><b>π</b></font></td>
+                  </tr>
+                  <tr>
+                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>4</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>5</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>6</b></font></td>
+                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7" size="5"><b>+</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#C7F5A1"><b>e</b></font></td>
+                  </tr>
+                  <tr>
+                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>1</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>2</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>3</b></font></td>
+                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7" size="5"><b>+</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#C7F5A1"><b>e</b></font></td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>0</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>.</b></font></td>
+                    <td align="center" bgcolor="#26352A"><font color="#C7F5A1"><b>n!</b></font></td>
+                    <td align="center" bgcolor="#A4FF4F"><font color="#10220A" size="6"><b>=</b></font></td>
+                  </tr>
+                </table>
 
-        <button class="key key-zero" data-digit="0">0</button>
-        <button class="key" data-action="decimal">.</button>
-      </div>
-    </main>
+                <br />
+                <hr color="#263B2A" />
+                <table width="100%" border="0" cellspacing="0" cellpadding="4">
+                  <tr>
+                    <td><font color="#91A995" size="2"><b>RECENT CALCULATIONS</b></font></td>
+                    <td align="right"><font color="#A4FF4F" size="2">CLEAR</font></td>
+                  </tr>
+                  <tr>
+                    <td colspan="2"><font color="#718273" size="2">Your calculations will appear here.</font></td>
+                  </tr>
+                </table>
+                <br />
+                <center><font color="#718273" size="1">TYPE OR TAP &nbsp;·&nbsp; ESC TO CLEAR &nbsp;·&nbsp; ENTER TO CALCULATE</font></center>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>
