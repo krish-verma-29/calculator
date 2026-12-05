@@ -3,129 +3,718 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A static neon-green scientific calculator layout." />
+    <meta name="theme-color" content="#07110b" />
+    <meta name="description" content="NeonCalc is a neon-green scientific calculator." />
     <title>NeonCalc — Scientific Calculator</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #efffee;
+        background: #07110b;
+        --green: #a4ff4f;
+        --muted: #91a995;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 300px;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        margin: 0;
+        padding: 24px 14px;
+        background:
+          radial-gradient(ellipse at 50% 4%, rgb(91 255 92 / 15%), transparent 40%),
+          radial-gradient(ellipse at 95% 85%, rgb(36 149 79 / 10%), transparent 35%),
+          #07110b;
+      }
+
+      button { font: inherit; }
+
+      .calculator {
+        width: min(100%, 470px);
+        padding: 22px;
+        border: 1px solid rgb(187 255 176 / 18%);
+        border-radius: 30px;
+        background: linear-gradient(145deg, rgb(255 255 255 / 5%), transparent 30%), linear-gradient(160deg, #17271c, #0c1911 55%, #101c13);
+        box-shadow: 0 34px 100px rgb(0 0 0 / 62%), inset 0 1px 0 rgb(255 255 255 / 12%), inset 0 -18px 34px rgb(0 0 0 / 22%);
+      }
+
+      .topbar, .brand, .status, .history-heading, .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .topbar { padding: 2px 2px 18px; }
+      .brand { justify-content: flex-start; gap: 12px; }
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgb(193 255 137 / 55%);
+        border-radius: 15px;
+        background: linear-gradient(145deg, #cbff91, #6ed334 55%, #3b932e);
+        box-shadow: 0 0 24px rgb(151 255 74 / 28%), inset 0 2px 3px rgb(255 255 255 / 65%);
+        color: #12250e;
+        font-size: 30px;
+        font-weight: 800;
+      }
+
+      .eyebrow { margin: 0 0 3px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: 1.8px; }
+      h1 { margin: 0; color: #f2fff0; font-size: 18px; letter-spacing: -.5px; }
+      h1 span { color: var(--green); }
+      .status { justify-content: flex-end; gap: 9px; color: #bdff9b; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+      .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+      #memory-indicator { color: var(--green); }
+
+      .display-panel {
+        min-height: 138px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: flex-end;
+        gap: 9px;
+        padding: 20px 18px 16px;
+        overflow: hidden;
+        border: 1px solid rgb(163 255 129 / 12%);
+        border-radius: 21px;
+        background: linear-gradient(165deg, rgb(255 255 255 / 5%), transparent 45%), #06100b;
+        box-shadow: inset 0 3px 14px rgb(0 0 0 / 45%), inset 0 1px 0 rgb(255 255 255 / 5%), 0 7px 22px rgb(0 0 0 / 20%);
+      }
+
+      .expression {
+        width: 100%;
+        min-height: 20px;
+        margin: 0;
+        overflow: hidden;
+        color: #a5bba7;
+        font-size: 13px;
+        text-align: right;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .result {
+        max-width: 100%;
+        overflow: hidden;
+        color: #c4ff91;
+        font-size: clamp(36px, 11vw, 48px);
+        font-weight: 550;
+        letter-spacing: -2px;
+        line-height: 1.12;
+        text-shadow: 0 0 21px rgb(162 255 82 / 22%);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .result.error { color: #ff9a8c; font-size: 25px; letter-spacing: -1px; }
+      .hint { margin: 0; color: #718273; font-size: 9px; letter-spacing: .4px; }
+      .hint span { color: var(--green); }
+      .keypad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 15px; }
+
+      .key {
+        min-width: 0;
+        min-height: 48px;
+        border: 1px solid rgb(255 255 255 / 5%);
+        border-radius: 14px;
+        background: linear-gradient(155deg, #26352a, #19251d 74%);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 5px 10px rgb(0 0 0 / 20%);
+        color: #e7f2e7;
+        font-size: 16px;
+        font-weight: 550;
+        cursor: pointer;
+        transition: transform 120ms ease, filter 120ms ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .key:hover { filter: brightness(1.2); }
+      .key:active { transform: translateY(2px) scale(.97); }
+      .key:focus-visible, .history-item:focus-visible, .clear-history:focus-visible { outline: 2px solid #d5ff9b; outline-offset: 3px; }
+      .key.memory { min-height: 37px; border-radius: 11px; background: linear-gradient(150deg, #243127, #18231b); color: #b6d2b2; font-size: 11px; font-weight: 750; }
+      .key.function { min-height: 41px; border-color: rgb(163 255 110 / 11%); border-radius: 12px; background: linear-gradient(150deg, #283c2b, #1a2a1e); color: #c4e3bf; font-size: 14px; }
+      .key.utility { background: linear-gradient(145deg, #405143, #29362c); color: #d4efce; font-size: 14px; font-weight: 750; }
+      .key.operator { border-color: rgb(160 255 79 / 13%); background: linear-gradient(145deg, #34572e, #1d3921 75%); color: #ccffa7; font-size: 21px; }
+      .key.constant { color: #c7f5a1; font-style: italic; }
+      .key.zero { grid-column: span 2; }
+
+      .key.equals {
+        grid-row: span 2;
+        min-height: 104px;
+        border: 1px solid rgb(224 255 198 / 56%);
+        background: linear-gradient(155deg, #dbffab, #aaff59 38%, #66cf34);
+        box-shadow: 0 0 24px rgb(147 255 69 / 22%), inset 0 2px 3px rgb(255 255 255 / 70%), inset 0 -5px 12px rgb(35 107 20 / 25%), 0 7px 15px rgb(0 0 0 / 26%);
+        color: #10220a;
+        font-size: 28px;
+        font-weight: 800;
+      }
+
+      .history-panel { margin-top: 19px; padding: 15px 3px 0; border-top: 1px solid rgb(183 255 168 / 11%); }
+      .history-heading { align-items: flex-end; }
+      .history-heading .eyebrow { margin-bottom: 4px; }
+      h2 { margin: 0; color: #e3f2e3; font-size: 13px; font-weight: 650; }
+      .clear-history { padding: 5px 2px; border: 0; background: transparent; color: #91ab95; font-size: 11px; cursor: pointer; }
+      .clear-history:hover { color: var(--green); }
+      .history-list { display: grid; gap: 5px; margin: 10px 0 0; padding: 0; list-style: none; }
+      .history-empty { padding: 6px 0; color: #718273; font-size: 11px; }
+
+      .history-item {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 10px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        background: rgb(255 255 255 / 2%);
+        color: #9fb3a1;
+        font-size: 11px;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .history-item:hover { border-color: rgb(174 255 130 / 13%); background: rgb(174 255 130 / 5%); }
+      .history-formula { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .history-result { flex: 0 0 auto; color: #c2ff92; font-weight: 700; }
+      .footer { gap: 8px; margin: 17px 2px 0; color: #718273; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+
+      @media (max-width: 400px) {
+        .calculator { padding: 16px; }
+        .keypad { gap: 6px; }
+        .key { min-height: 44px; border-radius: 11px; font-size: 14px; }
+        .key.memory { min-height: 34px; font-size: 10px; }
+        .key.function { min-height: 37px; font-size: 12px; }
+        .key.equals { min-height: 92px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
   </head>
-  <body bgcolor="#07110B" text="#EAFBE8" link="#B8FF75" vlink="#B8FF75">
-    <table width="100%" border="0" cellspacing="0" cellpadding="12" bgcolor="#07110B">
-      <tr>
-        <td align="center">
-          <table width="100%" border="0" cellspacing="0" cellpadding="18" bgcolor="#102016">
-            <tr>
-              <td>
-                <table width="100%" border="0" cellspacing="0" cellpadding="8">
-                  <tr>
-                    <td width="46" align="center" bgcolor="#A4FF4F">
-                      <font color="#10220A" size="6"><b>⌁</b></font>
-                    </td>
-                    <td>
-                      <font color="#91A995" size="2"><b>POCKET SCIENTIFIC</b></font><br />
-                      <font color="#F2FFF0" size="5"><b>Neon</b></font><font color="#A4FF4F" size="5"><b>Calc</b></font>
-                    </td>
-                    <td align="right">
-                      <font color="#A4FF4F"><b>● DEG</b></font><br />
-                      <font color="#91A995" size="2">MEMORY: EMPTY</font>
-                    </td>
-                  </tr>
-                </table>
+  <body>
+    <main class="calculator" aria-label="Scientific calculator">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">⌁</span>
+          <div><p class="eyebrow">POCKET SCIENTIFIC</p><h1>Neon<span>Calc</span></h1></div>
+        </div>
+        <div class="status">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="memory-indicator" aria-label="Memory is empty"></span>
+          <span id="angle-mode">DEG</span>
+        </div>
+      </header>
 
-                <br />
+      <section class="display-panel" aria-label="Calculator display">
+        <p class="expression" id="expression" aria-live="polite">Ready when you are</p>
+        <output class="result" id="display" aria-live="polite" aria-atomic="true">0</output>
+        <p class="hint">Scientific mode <span>·</span> precision to 12 digits</p>
+      </section>
 
-                <table width="100%" border="0" cellspacing="0" cellpadding="15" bgcolor="#06100B">
-                  <tr>
-                    <td align="right">
-                      <font color="#91A995" size="2">READY WHEN YOU ARE</font><br /><br />
-                      <font color="#C4FF91" size="7"><b>0</b></font><br />
-                      <font color="#718273" size="2">SCIENTIFIC MODE &nbsp;·&nbsp; 12-DIGIT PRECISION</font>
-                    </td>
-                  </tr>
-                </table>
+      <section class="keypad" aria-label="Calculator keys">
+        <button class="key memory" data-action="memory-clear" aria-label="Memory clear">MC</button>
+        <button class="key memory" data-action="memory-recall" aria-label="Memory recall">MR</button>
+        <button class="key memory" data-action="memory-add" aria-label="Memory add">M+</button>
+        <button class="key memory" data-action="memory-subtract" aria-label="Memory subtract">M−</button>
+        <button class="key memory" data-action="angle-mode" aria-label="Switch angle mode">DEG</button>
 
-                <br />
+        <button class="key function" data-function="sin">sin</button>
+        <button class="key function" data-function="cos">cos</button>
+        <button class="key function" data-function="tan">tan</button>
+        <button class="key function" data-function="ln">ln</button>
+        <button class="key function" data-function="log">log</button>
 
-                <table width="100%" border="0" cellspacing="4" cellpadding="10">
-                  <tr>
-                    <td align="center" bgcolor="#243127"><font color="#B6D2B2"><b>MC</b></font></td>
-                    <td align="center" bgcolor="#243127"><font color="#B6D2B2"><b>MR</b></font></td>
-                    <td align="center" bgcolor="#243127"><font color="#B6D2B2"><b>M+</b></font></td>
-                    <td align="center" bgcolor="#243127"><font color="#B6D2B2"><b>M−</b></font></td>
-                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7"><b>DEG</b></font></td>
-                  </tr>
-                  <tr>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>sin</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>cos</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>tan</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>ln</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>log</b></font></td>
-                  </tr>
-                  <tr>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>(</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>)</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>√</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>x²</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>xʸ</b></font></td>
-                  </tr>
-                  <tr>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>π</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>e</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>1/x</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>%</b></font></td>
-                    <td align="center" bgcolor="#1A2A1E"><font color="#C4E3BF"><b>n!</b></font></td>
-                  </tr>
-                  <tr>
-                    <td align="center" bgcolor="#405143"><font color="#D4EFCE"><b>AC</b></font></td>
-                    <td align="center" bgcolor="#405143"><font color="#D4EFCE"><b>DEL</b></font></td>
-                    <td align="center" bgcolor="#405143"><font color="#D4EFCE"><b>±</b></font></td>
-                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7"><b>÷</b></font></td>
-                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7"><b>×</b></font></td>
-                  </tr>
-                  <tr>
-                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>7</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>8</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>9</b></font></td>
-                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7" size="5"><b>−</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#C7F5A1"><b>π</b></font></td>
-                  </tr>
-                  <tr>
-                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>4</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>5</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>6</b></font></td>
-                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7" size="5"><b>+</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#C7F5A1"><b>e</b></font></td>
-                  </tr>
-                  <tr>
-                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>1</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>2</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>3</b></font></td>
-                    <td align="center" bgcolor="#34572E"><font color="#CCFFA7" size="5"><b>+</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#C7F5A1"><b>e</b></font></td>
-                  </tr>
-                  <tr>
-                    <td colspan="2" align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>0</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#F1FFF0" size="5"><b>.</b></font></td>
-                    <td align="center" bgcolor="#26352A"><font color="#C7F5A1"><b>n!</b></font></td>
-                    <td align="center" bgcolor="#A4FF4F"><font color="#10220A" size="6"><b>=</b></font></td>
-                  </tr>
-                </table>
+        <button class="key function" data-insert="(">(</button>
+        <button class="key function" data-insert=")">)</button>
+        <button class="key function" data-function="sqrt">√</button>
+        <button class="key function" data-action="square">x²</button>
+        <button class="key function" data-operator="^">xʸ</button>
 
-                <br />
-                <hr color="#263B2A" />
-                <table width="100%" border="0" cellspacing="0" cellpadding="4">
-                  <tr>
-                    <td><font color="#91A995" size="2"><b>RECENT CALCULATIONS</b></font></td>
-                    <td align="right"><font color="#A4FF4F" size="2">CLEAR</font></td>
-                  </tr>
-                  <tr>
-                    <td colspan="2"><font color="#718273" size="2">Your calculations will appear here.</font></td>
-                  </tr>
-                </table>
-                <br />
-                <center><font color="#718273" size="1">TYPE OR TAP &nbsp;·&nbsp; ESC TO CLEAR &nbsp;·&nbsp; ENTER TO CALCULATE</font></center>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
+        <button class="key function" data-constant="π">π</button>
+        <button class="key function" data-constant="e">e</button>
+        <button class="key function" data-action="reciprocal">1/x</button>
+        <button class="key function" data-insert="%">%</button>
+        <button class="key function" data-insert="!">n!</button>
+
+        <button class="key utility" data-action="clear">AC</button>
+        <button class="key utility" data-action="delete" aria-label="Delete last entry">DEL</button>
+        <button class="key utility" data-action="sign">±</button>
+        <button class="key operator" data-operator="÷" aria-label="Divide">÷</button>
+        <button class="key operator" data-operator="×" aria-label="Multiply">×</button>
+
+        <button class="key" data-digit="7">7</button>
+        <button class="key" data-digit="8">8</button>
+        <button class="key" data-digit="9">9</button>
+        <button class="key operator" data-operator="÷" aria-label="Divide">÷</button>
+        <button class="key operator" data-operator="×" aria-label="Multiply">×</button>
+
+        <button class="key" data-digit="4">4</button>
+        <button class="key" data-digit="5">5</button>
+        <button class="key" data-digit="6">6</button>
+        <button class="key operator" data-operator="−" aria-label="Subtract">−</button>
+        <button class="key constant" data-constant="π">π</button>
+
+        <button class="key" data-digit="1">1</button>
+        <button class="key" data-digit="2">2</button>
+        <button class="key" data-digit="3">3</button>
+        <button class="key operator" data-operator="+" aria-label="Add">+</button>
+        <button class="key constant" data-constant="e">e</button>
+
+        <button class="key zero" data-digit="0">0</button>
+        <button class="key" data-action="decimal">.</button>
+        <button class="key function" data-insert="!">n!</button>
+        <button class="key equals" data-action="equals" aria-label="Calculate">=</button>
+      </section>
+
+      <section class="history-panel" aria-labelledby="history-title">
+        <div class="history-heading">
+          <div><p class="eyebrow">YOUR WORK</p><h2 id="history-title">Recent calculations</h2></div>
+          <button class="clear-history" data-action="history-clear" type="button">Clear</button>
+        </div>
+        <ol id="history-list" class="history-list">
+          <li class="history-empty">Your calculations will appear here.</li>
+        </ol>
+      </section>
+      <footer class="footer"><span>TYPE OR TAP</span><span>ESC TO CLEAR · ENTER TO CALCULATE</span></footer>
+    </main>
+
+    <script>
+      const display = document.querySelector("#display");
+      const expressionView = document.querySelector("#expression");
+      const keypad = document.querySelector(".keypad");
+      const historyList = document.querySelector("#history-list");
+      const history = [];
+      const functions = new Set(["sin", "cos", "tan", "sqrt", "ln", "log"]);
+      let expression = "";
+      let previousExpression = "";
+      let errorMessage = "";
+      let resultShown = false;
+      let angleMode = "DEG";
+      let memory = 0;
+      let memorySet = false;
+
+      function format(value) {
+        if (!Number.isFinite(value)) return null;
+        const rounded = Number(value.toPrecision(12));
+        return Object.is(rounded, -0) ? "0" : String(rounded);
+      }
+
+      function tokenize(source) {
+        const tokens = [];
+        let index = 0;
+        while (index < source.length) {
+          const rest = source.slice(index);
+          const whitespace = rest.match(/^\s+/);
+          if (whitespace) { index += whitespace[0].length; continue; }
+          const number = rest.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+          if (number) { tokens.push({ type: "number", value: Number(number[0]) }); index += number[0].length; continue; }
+          const name = rest.match(/^[a-zA-Z]+/);
+          if (name) { tokens.push({ type: "name", value: name[0].toLowerCase() }); index += name[0].length; continue; }
+          const char = source[index];
+          if ("+-−×÷*/^%!()".includes(char)) {
+            tokens.push({ type: "symbol", value: char === "−" ? "-" : char === "×" ? "*" : char === "÷" ? "/" : char });
+            index += 1;
+            continue;
+          }
+          if (char === "π") { tokens.push({ type: "name", value: "pi" }); index += 1; continue; }
+          throw new SyntaxError(`Unexpected character: ${char}`);
+        }
+        return tokens;
+      }
+
+      function applyFunction(name, value) {
+        const radians = angleMode === "DEG" ? value * Math.PI / 180 : value;
+        let result;
+        switch (name) {
+          case "sin": result = Math.sin(radians); break;
+          case "cos": result = Math.cos(radians); break;
+          case "tan":
+            if (Math.abs(Math.cos(radians)) < 1e-12) throw new RangeError("Tangent is undefined at this angle");
+            result = Math.tan(radians);
+            break;
+          case "sqrt":
+            if (value < 0) throw new RangeError("Square root needs a non-negative number");
+            result = Math.sqrt(value);
+            break;
+          case "ln":
+          case "log":
+            if (value <= 0) throw new RangeError("Log needs a positive number");
+            result = name === "ln" ? Math.log(value) : Math.log10(value);
+            break;
+          default: throw new SyntaxError(`Unknown function: ${name}`);
+        }
+        if (!Number.isFinite(result)) throw new RangeError("Result is outside the supported range");
+        return result;
+      }
+
+      function evaluate(source) {
+        const tokens = tokenize(source);
+        let index = 0;
+        const is = (value) => tokens[index]?.value === value;
+        const expect = (value) => {
+          if (!is(value)) throw new SyntaxError(`Expected ${value}`);
+          index += 1;
+        };
+        function parseSum() {
+          let value = parseProduct();
+          while (is("+") || is("-")) {
+            const operator = tokens[index++].value;
+            const right = parseProduct();
+            value = operator === "+" ? value + right : value - right;
+          }
+          return value;
+        }
+        function parseProduct() {
+          let value = parseUnary();
+          while (is("*") || is("/")) {
+            const operator = tokens[index++].value;
+            const right = parseUnary();
+            if (operator === "/" && right === 0) throw new RangeError("Cannot divide by zero");
+            value = operator === "*" ? value * right : value / right;
+          }
+          return value;
+        }
+        function parseUnary() {
+          if (is("+") || is("-")) {
+            const operator = tokens[index++].value;
+            const value = parseUnary();
+            return operator === "-" ? -value : value;
+          }
+          return parsePower();
+        }
+        function parsePower() {
+          let value = parsePrimary();
+          while (is("%") || is("!")) {
+            const operator = tokens[index++].value;
+            if (operator === "%") value /= 100;
+            else {
+              if (!Number.isInteger(value) || value < 0 || value > 170) throw new RangeError("Factorial needs an integer from 0 to 170");
+              let factorial = 1;
+              for (let factor = 2; factor <= value; factor += 1) factorial *= factor;
+              value = factorial;
+            }
+          }
+          if (is("^")) { index += 1; value **= parseUnary(); }
+          return value;
+        }
+        function parsePrimary() {
+          const token = tokens[index];
+          if (!token) throw new SyntaxError("Incomplete expression");
+          if (token.type === "number") { index += 1; return token.value; }
+          if (token.type === "symbol" && token.value === "(") {
+            index += 1;
+            const value = parseSum();
+            expect(")");
+            return value;
+          }
+          if (token.type !== "name") throw new SyntaxError("Expected a number or function");
+          index += 1;
+          if (token.value === "pi") return Math.PI;
+          if (token.value === "e") return Math.E;
+          if (!functions.has(token.value)) throw new SyntaxError(`Unknown function: ${token.value}`);
+          expect("(");
+          const value = parseSum();
+          expect(")");
+          return applyFunction(token.value, value);
+        }
+        const result = parseSum();
+        if (index !== tokens.length) throw new SyntaxError("Check the expression");
+        if (!Number.isFinite(result)) throw new RangeError("Result is outside the supported range");
+        return result;
+      }
+
+      function render() {
+        expressionView.textContent = errorMessage ? `Error: ${errorMessage}` : previousExpression || expression || "Ready when you are";
+        display.classList.toggle("error", Boolean(errorMessage));
+        if (errorMessage) display.textContent = "Error";
+        else if (!expression) display.textContent = "0";
+        else {
+          try { display.textContent = format(evaluate(expression)) || "…"; }
+          catch {
+            const tail = expression.match(/(?:\d+(?:\.\d*)?|\.\d+)$/);
+            display.textContent = tail ? tail[0] : "…";
+          }
+        }
+        document.querySelector("#angle-mode").textContent = angleMode;
+        const modeButton = keypad.querySelector('[data-action="angle-mode"]');
+        modeButton.textContent = angleMode;
+        modeButton.setAttribute("aria-label", `Switch angle mode, currently ${angleMode}`);
+        const memoryIndicator = document.querySelector("#memory-indicator");
+        memoryIndicator.textContent = memorySet ? "M" : "";
+        memoryIndicator.setAttribute("aria-label", memorySet ? "Memory contains a value" : "Memory is empty");
+      }
+
+      function renderHistory() {
+        historyList.replaceChildren();
+        if (!history.length) {
+          const empty = document.createElement("li");
+          empty.className = "history-empty";
+          empty.textContent = "Your calculations will appear here.";
+          historyList.append(empty);
+          return;
+        }
+        for (const item of history) {
+          const row = document.createElement("li");
+          const button = document.createElement("button");
+          const formula = document.createElement("span");
+          const answer = document.createElement("span");
+          button.type = "button";
+          button.className = "history-item";
+          button.dataset.expression = item.expression;
+          button.setAttribute("aria-label", `${item.expression} equals ${item.result}; recall calculation`);
+          formula.className = "history-formula";
+          formula.textContent = item.expression;
+          answer.className = "history-result";
+          answer.textContent = item.result;
+          button.append(formula, answer);
+          row.append(button);
+          historyList.append(row);
+        }
+      }
+
+      function renderError(error) {
+        errorMessage = error instanceof Error ? error.message : "Invalid expression";
+        previousExpression = expression;
+        resultShown = false;
+        render();
+      }
+
+      function clearEntry() {
+        expression = "";
+        previousExpression = "";
+        errorMessage = "";
+        resultShown = false;
+        render();
+      }
+
+      function continueFromResult() {
+        if (!resultShown) return;
+        expression = format(evaluate(expression)) || "0";
+        previousExpression = "";
+        resultShown = false;
+      }
+
+      function endsWithValue() { return /(?:\d|π|e|%|!|\))$/.test(expression); }
+
+      function addDigit(digit) {
+        if (errorMessage || resultShown) clearEntry();
+        if (/[)!%πe]$/.test(expression)) expression += "×";
+        expression += digit;
+        previousExpression = "";
+        render();
+      }
+
+      function addDecimal() {
+        if (errorMessage || resultShown) clearEntry();
+        const lastNumber = expression.match(/(?:\d+(?:\.\d*)?|\.\d+)$/);
+        if (lastNumber) {
+          if (!lastNumber[0].includes(".")) expression += ".";
+        } else {
+          if (endsWithValue()) expression += "×";
+          expression += "0.";
+        }
+        previousExpression = "";
+        render();
+      }
+
+      function addOperator(operator) {
+        if (errorMessage) clearEntry();
+        continueFromResult();
+        if (!expression) {
+          if (operator === "−") expression = operator;
+          render();
+          return;
+        }
+        if (expression.endsWith("(")) {
+          if (operator === "−") expression += operator;
+        } else if (/[+−×÷^]$/.test(expression)) {
+          expression = expression.slice(0, -1) + operator;
+        } else {
+          expression += operator;
+        }
+        previousExpression = "";
+        render();
+      }
+
+      function addFunction(name) {
+        if (errorMessage) clearEntry();
+        if (resultShown) {
+          expression = `${name}(${format(evaluate(expression))})`;
+          resultShown = false;
+        } else {
+          if (endsWithValue()) expression += "×";
+          expression += `${name}(`;
+        }
+        previousExpression = "";
+        render();
+      }
+
+      function addParenthesis(parenthesis) {
+        if (errorMessage) clearEntry();
+        if (parenthesis === "(") {
+          continueFromResult();
+          if (endsWithValue()) expression += "×";
+          expression += "(";
+        } else {
+          const opens = (expression.match(/\(/g) || []).length;
+          const closes = (expression.match(/\)/g) || []).length;
+          if (opens > closes && endsWithValue()) expression += ")";
+        }
+        previousExpression = "";
+        render();
+      }
+
+      function addConstant(value) {
+        if (errorMessage) clearEntry();
+        continueFromResult();
+        if (endsWithValue()) expression += "×";
+        expression += value;
+        previousExpression = "";
+        render();
+      }
+
+      function addPostfix(value) {
+        if (errorMessage) clearEntry();
+        continueFromResult();
+        if (endsWithValue()) expression += value;
+        previousExpression = "";
+        render();
+      }
+
+      function calculate() {
+        if (errorMessage) { clearEntry(); return; }
+        if (!expression) return;
+        const source = expression;
+        try {
+          const answer = format(evaluate(source));
+          previousExpression = `${source} =`;
+          expression = answer;
+          resultShown = true;
+          errorMessage = "";
+          history.unshift({ expression: source, result: answer });
+          history.splice(8);
+          renderHistory();
+          render();
+        } catch (error) {
+          renderError(error);
+        }
+      }
+
+      function memoryAction(action) {
+        if (action === "memory-clear") {
+          memory = 0;
+          memorySet = false;
+          render();
+          return;
+        }
+        if (action === "memory-recall") {
+          if (!memorySet) return;
+          if (errorMessage || resultShown) clearEntry();
+          if (endsWithValue()) expression += "×";
+          expression += format(memory);
+          previousExpression = "";
+          render();
+          return;
+        }
+        let value;
+        try { value = expression ? evaluate(expression) : 0; }
+        catch (error) { renderError(error); return; }
+        memory = memorySet ? memory + (action === "memory-add" ? value : -value) : (action === "memory-add" ? value : -value);
+        memorySet = true;
+        render();
+      }
+
+      keypad.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        if (button.dataset.digit !== undefined) addDigit(button.dataset.digit);
+        else if (button.dataset.operator) addOperator(button.dataset.operator);
+        else if (button.dataset.function) addFunction(button.dataset.function);
+        else if (button.dataset.constant) addConstant(button.dataset.constant);
+        else if (button.dataset.insert === "(" || button.dataset.insert === ")") addParenthesis(button.dataset.insert);
+        else if (button.dataset.insert === "%" || button.dataset.insert === "!") addPostfix(button.dataset.insert);
+        else {
+          switch (button.dataset.action) {
+            case "clear": clearEntry(); break;
+            case "delete":
+              if (errorMessage) clearEntry();
+              else {
+                continueFromResult();
+                const fn = expression.match(/(?:sin|cos|tan|sqrt|log|ln)\($/);
+                expression = fn ? expression.slice(0, -fn[0].length) : expression.slice(0, -1);
+                previousExpression = "";
+                render();
+              }
+              break;
+            case "decimal": addDecimal(); break;
+            case "equals": calculate(); break;
+            case "sign":
+              if (errorMessage) clearEntry();
+              if (!expression) expression = "−";
+              else if (expression.startsWith("−(") && expression.endsWith(")")) expression = expression.slice(2, -1);
+              else expression = `−(${expression})`;
+              resultShown = false;
+              previousExpression = "";
+              render();
+              break;
+            case "square":
+              if (errorMessage) clearEntry();
+              continueFromResult();
+              if (expression) expression = `(${expression})^2`;
+              previousExpression = "";
+              render();
+              break;
+            case "reciprocal":
+              if (errorMessage) clearEntry();
+              continueFromResult();
+              if (expression) expression = `1/(${expression})`;
+              previousExpression = "";
+              render();
+              break;
+            case "angle-mode": angleMode = angleMode === "DEG" ? "RAD" : "DEG"; render(); break;
+            case "memory-clear":
+            case "memory-recall":
+            case "memory-add":
+            case "memory-subtract": memoryAction(button.dataset.action); break;
+          }
+        }
+      });
+
+      historyList.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-expression]");
+        if (!button) return;
+        expression = button.dataset.expression;
+        previousExpression = "";
+        errorMessage = "";
+        resultShown = false;
+        render();
+      });
+
+      document.querySelector('[data-action="history-clear"]').addEventListener("click", () => {
+        history.length = 0;
+        renderHistory();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (/^\d$/.test(event.key)) addDigit(event.key);
+        else if (event.key === ".") addDecimal();
+        else if (event.key === "Enter" || event.key === "=") { event.preventDefault(); calculate(); }
+        else if (event.key === "Backspace") keypad.querySelector('[data-action="delete"]').click();
+        else if (event.key === "Escape") clearEntry();
+        else if (["+", "-", "*", "/", "^"].includes(event.key)) {
+          event.preventDefault();
+          addOperator(({ "+": "+", "-": "−", "*": "×", "/": "÷", "^": "^" })[event.key]);
+        } else if (event.key === "(" || event.key === ")") addParenthesis(event.key);
+        else if (event.key === "%") addPostfix("%");
+        else if (event.key === "!") addPostfix("!");
+      });
+
+      renderHistory();
+      render();
+    </script>
   </body>
 </html>
